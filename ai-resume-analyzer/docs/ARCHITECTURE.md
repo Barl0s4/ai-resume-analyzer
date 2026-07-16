@@ -1,8 +1,8 @@
 # AI Resume Analyzer — Architecture Document
 
 **Author:** Agent 2 (Software Architect) · Reviewed by Agent 1 (PM)
-**Status:** Draft v1.0 — pending approval before Phase 2 implementation begins
-**Last updated:** 2026-07-15
+**Status:** Approved v1.0 — Phase 2 implemented against this design
+**Last updated:** 2026-07-16
 
 ---
 
@@ -58,7 +58,7 @@ The AI Resume Analyzer is a web application that compares a candidate's PDF resu
 | `routers/chat.py` | `/chat` RAG-backed Q&A endpoint |
 | `services/resume_service.py` | Orchestrates parse → clean → extract → score |
 | `services/parser.py` | PDF text extraction (pypdf primary, pdfplumber fallback) |
-| `services/cleaner.py` | Unicode normalization, whitespace, section detection |
+| `services/cleaner.py` | Unicode normalization, whitespace cleanup (section detection delegates to `app/ml/nlp`) |
 | `schemas.py` | Pydantic request/response models (single source of truth) |
 | `config.py` | Settings via `pydantic-settings`, env-driven |
 

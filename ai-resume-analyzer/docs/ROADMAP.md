@@ -29,7 +29,7 @@ A user can upload a PDF resume, paste a job description, and receive: (1) a sema
 
 ## Sprint Breakdown
 
-### Sprint 1 — Phase 1: Foundation (current)
+### Sprint 1 — Phase 1: Foundation (complete)
 - [x] Folder structure & repo scaffold — Agent 2
 - [x] ARCHITECTURE.md — Agent 2
 - [x] ROADMAP.md — Agent 1
@@ -37,13 +37,13 @@ A user can upload a PDF resume, paste a job description, and receive: (1) a sema
 - [x] `.pre-commit` with ruff + mypy — Agent 9
 - [x] CONTRIBUTING.md — Agent 11
 
-### Sprint 2 — Phase 2: Ingestion
-- Upload endpoint + file validation — Agent 3, 12
-- PDF parsing with fallback chain + timeout — Agent 3
-- Text cleaning + section detection — Agent 5
-- Unit tests: valid / corrupt / empty / 50-page PDFs — Agent 10
+### Sprint 2 — Phase 2: Ingestion (complete)
+- [x] Upload endpoint + file validation — Agent 3, 12
+- [x] PDF parsing with fallback chain + timeout — Agent 3
+- [x] Text cleaning + section detection — Agent 5
+- [x] Unit tests: valid / corrupt / empty / 50-page PDFs — Agent 10
 
-### Sprint 3 — Phase 3: Scoring
+### Sprint 3 — Phase 3: Scoring (next)
 - Skill taxonomy v1 (taxonomy.json, ~300 skills w/ aliases) — Agent 5
 - Embedding wrapper + startup model loading — Agent 4
 - Cosine similarity + section-weighted score — Agent 4
