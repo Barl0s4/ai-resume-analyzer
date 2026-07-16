@@ -30,6 +30,16 @@ class EncryptedPDFError(ValidationError):
     code = "encrypted_pdf"
 
 
+class PageLimitExceededError(ValidationError):
+    status_code = 400
+    code = "page_limit_exceeded"
+
+
+class JavaScriptPDFError(ValidationError):
+    status_code = 400
+    code = "javascript_pdf"
+
+
 class ParseError(AppError):
     status_code = 422
     code = "parse_error"

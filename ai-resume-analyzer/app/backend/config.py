@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:8501"]
 
     max_upload_mb: int = 10
+    max_pdf_pages: int = 100
     parse_timeout_seconds: float = 15.0
 
     log_level: str = "INFO"

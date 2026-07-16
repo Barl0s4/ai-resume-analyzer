@@ -45,13 +45,22 @@ def _content_stream(lines: list[str]) -> bytes:
     return "\n".join(ops).encode("latin-1", errors="replace")
 
 
-def build_pdf(pages: list[str]) -> bytes:
-    """Build a minimal valid PDF with the given text, one string per page."""
+def build_pdf(pages: list[str], javascript: str | None = None) -> bytes:
+    """Build a minimal valid PDF with the given text, one string per page.
+
+    When `javascript` is set, the catalog gets an /OpenAction JavaScript
+    action (the shape upload validation must reject)."""
     objects: list[bytes] = []
     page_obj_nums = [4 + 2 * i for i in range(len(pages))]
     kids = " ".join(f"{n} 0 R" for n in page_obj_nums)
+    js_obj_num = 4 + 2 * len(pages)
 
-    objects.append(b"<< /Type /Catalog /Pages 2 0 R >>")
+    catalog = b"<< /Type /Catalog /Pages 2 0 R >>"
+    if javascript is not None:
+        catalog = (
+            f"<< /Type /Catalog /Pages 2 0 R /OpenAction {js_obj_num} 0 R >>".encode()
+        )
+    objects.append(catalog)
     objects.append(f"<< /Type /Pages /Kids [{kids}] /Count {len(pages)} >>".encode())
     objects.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
 
@@ -70,6 +79,11 @@ def build_pdf(pages: list[str]) -> bytes:
             f"<< /Length {len(content)} >>\nstream\n".encode()
             + content
             + b"\nendstream"
+        )
+
+    if javascript is not None:
+        objects.append(
+            f"<< /Type /Action /S /JavaScript /JS ({_escape(javascript)}) >>".encode()
         )
 
     out = bytearray(b"%PDF-1.4\n")
@@ -110,6 +124,20 @@ def build_encrypted_pdf() -> bytes:
     buffer = BytesIO()
     writer.write(buffer)
     return buffer.getvalue()
+
+
+def build_empty_password_encrypted_pdf() -> bytes:
+    """Encrypted with an empty user password — pdfminer auto-decrypts these."""
+    writer = PdfWriter()
+    writer.add_blank_page(width=PAGE_WIDTH, height=PAGE_HEIGHT)
+    writer.encrypt(user_password="", owner_password="owner-secret")
+    buffer = BytesIO()
+    writer.write(buffer)
+    return buffer.getvalue()
+
+
+def build_js_pdf() -> bytes:
+    return build_pdf(["Innocent looking resume"], javascript="app.alert(1)")
 
 
 def build_corrupt_pdf() -> bytes:
