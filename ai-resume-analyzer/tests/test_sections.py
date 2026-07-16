@@ -52,5 +52,47 @@ def test_prose_mentioning_keywords_is_not_a_heading() -> None:
     assert match_heading("Improved my skills at Acme") is None
 
 
+def test_resume_without_headings_becomes_single_header_section() -> None:
+    text = "Jane Doe\nSome unconventional free-form resume text."
+    sections = split_sections(text)
+    assert [s.name for s in sections] == ["header"]
+    assert "unconventional" in sections[0].content
+
+
+def test_duplicate_headings_yield_two_sections() -> None:
+    text = "Experience\nAcme Corp\n\nExperience\nGlobex Inc"
+    names = [s.name for s in split_sections(text)]
+    assert names == ["experience", "experience"]
+
+
+def test_adjacent_headings_keep_the_empty_section() -> None:
+    text = "Skills\nEducation\nB.S. Computer Science"
+    sections = split_sections(text)
+    assert [s.name for s in sections] == ["skills", "education"]
+    assert sections[0].content == ""
+
+
+def test_trailing_heading_is_not_dropped() -> None:
+    sections = split_sections("Summary\nAn engineer.\nPublications")
+    assert [s.name for s in sections] == ["summary", "publications"]
+    assert sections[-1].content == ""
+
+
+def test_languages_label_inside_skills_block_stays_content() -> None:
+    text = "Skills\nLanguages\nPython, Java\nFrameworks\nFastAPI, Django"
+    sections = split_sections(text)
+    assert [s.name for s in sections] == ["skills"]
+    assert "Languages" in sections[0].content
+
+
+def test_languages_after_paragraph_break_is_a_heading() -> None:
+    text = "Skills\nPython, Java\n\nLanguages\nEnglish, Spanish"
+    assert [s.name for s in split_sections(text)] == ["skills", "languages"]
+
+
+def test_overlong_line_is_never_a_heading() -> None:
+    assert match_heading("experience " * 8) is None
+
+
 def test_empty_text_yields_no_sections() -> None:
     assert split_sections("") == []

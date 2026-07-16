@@ -23,5 +23,21 @@ def test_collapses_internal_spacing_and_trims() -> None:
     assert clean_text("  Python,   SQL\t\tDocker  ") == "Python, SQL Docker"
 
 
+def test_strips_zero_width_characters() -> None:
+    assert clean_text("Py​th‍on⁠!") == "Python!"
+
+
+def test_strips_soft_hyphens_and_bom() -> None:
+    assert clean_text("﻿data­base") == "database"
+
+
+def test_normalizes_fullwidth_forms() -> None:
+    assert clean_text("ＦａｓｔＡＰＩ") == "FastAPI"
+
+
+def test_preserves_accented_names() -> None:
+    assert clean_text("José García") == "José García"
+
+
 def test_empty_input_stays_empty() -> None:
     assert clean_text("") == ""

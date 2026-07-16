@@ -39,6 +39,11 @@ class Section:
     content: str
 
 
+# Common sub-labels inside a skills block; only treated as headings at a
+# paragraph break so "Skills\nLanguages\nPython..." keeps its skills section.
+_AMBIGUOUS_HEADINGS = frozenset({"languages", "interests"})
+
+
 def match_heading(line: str) -> str | None:
     """Return the canonical section name if the line is a section heading."""
     stripped = line.strip()
@@ -52,23 +57,31 @@ def match_heading(line: str) -> str | None:
 
 def split_sections(text: str) -> list[Section]:
     """Split cleaned resume text into sections; text before the first heading
-    becomes a "header" section (name, contact details)."""
+    becomes a "header" section (name, contact details). Sections opened by an
+    explicit heading are kept even when empty (adjacent headings)."""
     sections: list[Section] = []
     current_name = "header"
+    opened_by_heading = False
+    previous_line: str | None = None
     buffer: list[str] = []
 
     def flush() -> None:
         content = "\n".join(buffer).strip()
-        if content:
+        if content or opened_by_heading:
             sections.append(Section(name=current_name, content=content))
         buffer.clear()
 
     for line in text.splitlines():
         heading = match_heading(line)
+        if heading in _AMBIGUOUS_HEADINGS and previous_line is not None:
+            if previous_line.strip():
+                heading = None
         if heading is not None:
             flush()
             current_name = heading
+            opened_by_heading = True
         else:
             buffer.append(line)
+        previous_line = line
     flush()
     return sections

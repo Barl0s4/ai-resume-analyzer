@@ -8,6 +8,7 @@ from app.ml.nlp.sections import Section, split_sections
 _BULLET_CHARS = "•●▪◦‣∙·"
 _BULLET_TABLE = {ord(char): "-" for char in _BULLET_CHARS}
 _CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_INVISIBLE_RE = re.compile("[\u200b\u200c\u200d\u2060\ufeff\u00ad]")
 _MULTI_SPACE_RE = re.compile(r"[ \t]{2,}")
 _MULTI_NEWLINE_RE = re.compile(r"\n{3,}")
 
@@ -26,6 +27,12 @@ def strip_control_chars(text: str) -> str:
     return _CONTROL_RE.sub("", text)
 
 
+def strip_invisible_chars(text: str) -> str:
+    """Drop zero-width and soft-hyphen artifacts that PDF extraction leaves
+    behind (they survive NFKC and silently split tokens)."""
+    return _INVISIBLE_RE.sub("", text)
+
+
 def collapse_whitespace(text: str) -> str:
     lines = (_MULTI_SPACE_RE.sub(" ", line).strip() for line in text.split("\n"))
     return _MULTI_NEWLINE_RE.sub("\n\n", "\n".join(lines)).strip()
@@ -34,6 +41,7 @@ def collapse_whitespace(text: str) -> str:
 def clean_text(raw: str) -> str:
     """Full cleaning pipeline over raw extracted PDF text."""
     text = normalize_unicode(raw)
+    text = strip_invisible_chars(text)
     text = strip_control_chars(text)
     text = normalize_bullets(text)
     return collapse_whitespace(text)
