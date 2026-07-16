@@ -33,9 +33,9 @@ A user can upload a PDF resume, paste a job description, and receive: (1) a sema
 - [x] Folder structure & repo scaffold — Agent 2
 - [x] ARCHITECTURE.md — Agent 2
 - [x] ROADMAP.md — Agent 1
-- [ ] GitHub repo created, branch protection on `main` — Agent 9
-- [ ] `.pre-commit` with ruff + mypy — Agent 9
-- [ ] CONTRIBUTING.md — Agent 11
+- [x] GitHub repo created, branch protection on `main` — Agent 9
+- [x] `.pre-commit` with ruff + mypy — Agent 9
+- [x] CONTRIBUTING.md — Agent 11
 
 ### Sprint 2 — Phase 2: Ingestion
 - Upload endpoint + file validation — Agent 3, 12
