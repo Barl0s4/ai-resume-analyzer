@@ -3,11 +3,15 @@
 from typing import Any
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
+from app.backend.services import resume_service
 from tests.pdf_fixtures import (
     build_corrupt_pdf,
     build_encrypted_pdf,
+    build_js_pdf,
+    build_pdf,
     build_sample_resume_pdf,
 )
 
@@ -76,7 +80,53 @@ def test_encrypted_pdf_is_rejected(client: TestClient) -> None:
     assert_error(response, 400, "encrypted_pdf")
 
 
+def test_javascript_pdf_is_rejected(client: TestClient) -> None:
+    response = upload(client, "resume.pdf", build_js_pdf())
+    assert_error(response, 400, "javascript_pdf")
+
+
+def test_pdf_over_page_limit_is_rejected(client: TestClient) -> None:
+    over_limit = build_pdf([f"Page {n}" for n in range(101)])
+    response = upload(client, "resume.pdf", over_limit)
+    assert_error(response, 400, "page_limit_exceeded")
+
+
+def test_uppercase_pdf_extension_is_accepted(client: TestClient) -> None:
+    response = upload(client, "RESUME.PDF", build_sample_resume_pdf())
+    assert response.status_code == 200
+
+
+def test_missing_file_field_returns_envelope_422(client: TestClient) -> None:
+    response = client.post(UPLOAD_URL)
+    assert_error(response, 422, "request_validation_error")
+    assert "body.file" in response.json()["error"]["message"]
+
+
+def test_unknown_route_returns_envelope_404(client: TestClient) -> None:
+    response = client.get("/api/v1/nope")
+    assert_error(response, 404, "not_found")
+
+
+def test_wrong_method_returns_envelope_405(client: TestClient) -> None:
+    response = client.get(UPLOAD_URL)
+    assert_error(response, 405, "method_not_allowed")
+
+
+def test_unhandled_exception_returns_envelope_500(
+    tolerant_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def boom(filename: str, data: bytes) -> None:
+        raise RuntimeError("simulated crash")
+
+    monkeypatch.setattr(resume_service, "ingest_resume", boom)
+    response = upload(tolerant_client, "resume.pdf", build_sample_resume_pdf())
+    assert_error(response, 500, "internal_error")
+
+
 def test_health_endpoint_uses_envelope(client: TestClient) -> None:
     response = client.get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json() == {"data": {"status": "ok"}, "error": None}
+    assert response.json() == {
+        "data": {"status": "ok", "components": {}},
+        "error": None,
+    }

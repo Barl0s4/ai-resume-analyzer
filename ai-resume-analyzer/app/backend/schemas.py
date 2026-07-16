@@ -32,3 +32,4 @@ class ResumeUploadData(BaseModel):
 
 class HealthData(BaseModel):
     status: str = "ok"
+    components: dict[str, str] = Field(default_factory=dict)  # model/store in Phase 3
